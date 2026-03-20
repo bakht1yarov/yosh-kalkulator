@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Age Calculator</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Lato:wght@300;400;700&display=swap');
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:#fff5e6;min-height:100vh;display:flex;align-items:center;justify-content:center;font-family:'Lato',sans-serif;padding:20px}
+  .card{width:420px;padding:44px;background:#fff;border-radius:24px;box-shadow:6px 6px 0 #f4a261}
+  h1{font-family:'Abril Fatface',serif;font-size:2.2rem;color:#1a1a1a;margin-bottom:4px}
+  .sub{color:#aaa;font-size:.85rem;margin-bottom:36px;font-weight:300}
+  .fields{display:flex;gap:12px;margin-bottom:28px}
+  .field{flex:1;display:flex;flex-direction:column;gap:8px}
+  label{font-size:.72rem;text-transform:uppercase;letter-spacing:1px;color:#aaa;font-weight:700}
+  input{border:none;border-bottom:2px solid #e5e5e5;padding:10px 2px;font-family:'Abril Fatface',serif;font-size:1.8rem;color:#1a1a1a;outline:none;width:100%;background:transparent;transition:.2s}
+  input:focus{border-color:#f4a261}
+  input::placeholder{color:#ddd}
+  .calc-btn{width:64px;height:64px;background:#f4a261;border:none;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:1.5rem;transition:.2s;align-self:flex-end;box-shadow:3px 3px 0 #e07b30}
+  .calc-btn:hover{background:#e07b30;transform:scale(1.05)}
+  .divider{height:2px;background:#f0f0f0;margin-bottom:32px}
+  .results{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:24px}
+  .res-block{text-align:center}
+  .res-num{font-family:'Abril Fatface',serif;font-size:3.5rem;color:#f4a261;line-height:1;transition:.4s}
+  .res-label{font-size:.72rem;text-transform:uppercase;letter-spacing:1px;color:#bbb;margin-top:4px}
+  .detail{background:#fff9f2;border-radius:14px;padding:16px 20px}
+  .detail-row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #f0e8d8;font-size:.88rem}
+  .detail-row:last-child{border-bottom:none}
+  .detail-label{color:#aaa;font-weight:300}
+  .detail-val{color:#1a1a1a;font-weight:700}
+  .error{color:#ef4444;font-size:.8rem;margin-top:-16px;margin-bottom:16px;display:none}
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>Age Calculator</h1>
+  <p class="sub">Find your exact age in years, months & days</p>
+  <div class="fields">
+    <div class="field"><label>Day</label><input type="number" id="day" placeholder="DD" min="1" max="31"></div>
+    <div class="field"><label>Month</label><input type="number" id="month" placeholder="MM" min="1" max="12"></div>
+    <div class="field"><label>Year</label><input type="number" id="year" placeholder="YYYY" min="1900"></div>
+    <button class="calc-btn" onclick="calc()">→</button>
+  </div>
+  <div class="error" id="err">Please enter a valid date</div>
+  <div class="divider"></div>
+  <div class="results">
+    <div class="res-block"><div class="res-num" id="years">--</div><div class="res-label">Years</div></div>
+    <div class="res-block"><div class="res-num" id="months">--</div><div class="res-label">Months</div></div>
+    <div class="res-block"><div class="res-num" id="days">--</div><div class="res-label">Days</div></div>
+  </div>
+  <div class="detail" id="detail" style="display:none">
+    <div class="detail-row"><span class="detail-label">Total months</span><span class="detail-val" id="totalMonths">—</span></div>
+    <div class="detail-row"><span class="detail-label">Total weeks</span><span class="detail-val" id="totalWeeks">—</span></div>
+    <div class="detail-row"><span class="detail-label">Total days</span><span class="detail-val" id="totalDays">—</span></div>
+    <div class="detail-row"><span class="detail-label">Next birthday</span><span class="detail-val" id="nextBday">—</span></div>
+  </div>
+</div>
+<script>
+function calc(){
+  const d=parseInt(document.getElementById('day').value),m=parseInt(document.getElementById('month').value),y=parseInt(document.getElementById('year').value);
+  const err=document.getElementById('err');
+  const dob=new Date(y,m-1,d);
+  if(!d||!m||!y||dob.getFullYear()!==y||dob.getMonth()!==m-1||dob.getDate()!==d||dob>new Date()){err.style.display='block';return}
+  err.style.display='none';
+  const now=new Date();
+  let years=now.getFullYear()-dob.getFullYear(),months=now.getMonth()-dob.getMonth(),days=now.getDate()-dob.getDate();
+  if(days<0){months--;const prev=new Date(now.getFullYear(),now.getMonth(),0);days+=prev.getDate()}
+  if(months<0){years--;months+=12}
+  document.getElementById('years').textContent=years;
+  document.getElementById('months').textContent=months;
+  document.getElementById('days').textContent=days;
+  const diffMs=now-dob;
+  const totalDays=Math.floor(diffMs/864e5);
+  document.getElementById('totalMonths').textContent=(years*12+months).toLocaleString();
+  document.getElementById('totalWeeks').textContent=Math.floor(totalDays/7).toLocaleString();
+  document.getElementById('totalDays').textContent=totalDays.toLocaleString();
+  const nextBday=new Date(now.getFullYear(),m-1,d);
+  if(nextBday<=now)nextBday.setFullYear(now.getFullYear()+1);
+  const daysLeft=Math.ceil((nextBday-now)/864e5);
+  document.getElementById('nextBday').textContent=`in ${daysLeft} days`;
+  document.getElementById('detail').style.display='block';
+}
+['day','month','year'].forEach(id=>document.getElementById(id).addEventListener('keydown',e=>{if(e.key==='Enter')calc()}));
+</script>
+</body>
+</html>
